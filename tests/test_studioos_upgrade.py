@@ -21,7 +21,8 @@ os.environ["DB_SCHEMA"] = "qa_test"
 os.environ["REFERENCE_DATE"] = "2026-10-06"
 os.environ["GEMINI_API_KEY"] = ""  # Ensure no live API key is used in automated tests
 
-BACKEND_DIR = "/home/umair/Downloads/axeom_project/backend"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKEND_DIR = os.path.join(REPO_ROOT, "backend")
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
@@ -58,7 +59,7 @@ from app.services.finance import get_finance_reconciliation
 from app.services.identity import reconcile_all_entities
 from app.services.ingestion import process_uploaded_file
 
-FIXTURES_DIR = "/home/umair/Downloads/axeom_project/tests/fixtures/pack_213/data"
+FIXTURES_DIR = os.path.join(REPO_ROOT, "tests", "fixtures", "pack_213", "data")
 PACK_FILES = [
     "leads.csv",
     "bookings.csv",
