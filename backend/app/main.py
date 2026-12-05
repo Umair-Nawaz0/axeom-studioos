@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from datetime import date
 from typing import Any, Dict, List, Optional
@@ -58,6 +59,8 @@ from .services.leads import get_leads_overview
 from .services.marketing import get_marketing_analysis
 from .services.messages_service import analyze_messages
 from .services.production import get_lost_requests, get_production_overview
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Axeom StudioOS API",
@@ -180,7 +183,10 @@ def health_check(reference_date: Optional[str] = Query(None)):
                 version="2.0.0",
             )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database unreachable: {str(e)}")
+        # Log the driver error server-side only: psycopg2 messages can include the
+        # database host, port and user name, which must not leak to public clients.
+        logger.exception("Health check failed: database unreachable")
+        raise HTTPException(status_code=500, detail="Database unreachable") from e
 
 
 @app.get("/api/dashboard/summary", response_model=DashboardSummaryResponse)
