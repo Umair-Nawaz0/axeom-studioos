@@ -134,3 +134,18 @@ npm run dev
 - **Automated Viewport Verification:** All core views (`/today`, `/clients`, `/requests`, `/production`, `/money`) are verified for zero horizontal overflow across Mobile (360px, 390px), Tablet (768px), and Desktop (1440px).
 - **Dry-Run File Upload:** The "Add new files" button supports drag-and-drop CSV/TXT uploads, transactional schema validation, and order-independent reconciliation.
 - **Safety Standard:** Suggest, never act alone. All notifications and actions require explicit human approval; no external emails, SMS, or webhooks are triggered autonomously.
+
+### Running the backend test suite
+
+The tests in `tests/` need a reachable PostgreSQL database. They force `DB_SCHEMA=qa_test`, so they create and wipe tables in an isolated `qa_test` schema and never touch `public`. `GEMINI_API_KEY` is cleared by the suite, so no live AI calls are made.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt pytest
+
+# Point at a local or throwaway database (do not use production)
+export DATABASE_URL="postgresql://user:password@localhost:5432/axeom_test"
+export DB_SSLMODE=disable   # for a local database without TLS
+
+.venv/bin/python -m pytest tests
+```
