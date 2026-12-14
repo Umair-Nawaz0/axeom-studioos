@@ -23,6 +23,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/axeom?sslmode=disable
+      DB_SSLMODE: disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +37,7 @@ jobs:
       - name: Load database schema
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d axeom -v ON_ERROR_STOP=1 -f database/schema.sql
+        run: psql -h localhost -U postgres -d axeom -v ON_ERROR_STOP=1 -f database/schema.sql -f database/seed.sql
       - name: Run tests
         run: |
           if [ -d tests ]; then
