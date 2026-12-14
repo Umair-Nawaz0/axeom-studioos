@@ -22,7 +22,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/axeom
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/axeom?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,6 +33,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           pip install pytest
+      - name: Load database schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d axeom -v ON_ERROR_STOP=1 -f database/schema.sql
       - name: Run tests
         run: |
           if [ -d tests ]; then
